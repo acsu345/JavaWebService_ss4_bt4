@@ -1,0 +1,18 @@
+Phần 1: Phân tích lỗi trong khai báo của Junior dev
+
+Đoạn code của Junior dev:
+@PostMapping("/products/{productId}")
+public Product updateProduct(@PathVariable String productId, @RequestBody Product p) { ... }
+
+Các lỗi cụ thể:
+
+1. Sai HTTP Method (Ngữ nghĩa RESTful):
+- Lỗi: Sử dụng @PostMapping để cập nhật tài nguyên.
+- Giải thích: Theo chuẩn RESTful API, phương thức POST thường được dùng để tạo mới tài nguyên (Create). Để cập nhật toàn bộ thông tin của một tài nguyên đã tồn tại, phương thức chuẩn xác phải là PUT. Nếu chỉ cập nhật một phần, có thể dùng PATCH. Việc dùng POST cho hành động cập nhật làm API khó hiểu và không tuân thủ các quy tắc thiết kế chuẩn.
+
+2. Thiếu tính Idempotent (Hệ quả của sai Method):
+- Lỗi: POST không có tính idempotent.
+- Giải thích: Phương thức PUT là idempotent (nghĩa là thực hiện cùng một yêu cầu nhiều lần sẽ mang lại cùng một kết quả). Trong khi đó, POST không đảm bảo điều này. Đối với thao tác cập nhật (update), tính idempotent là cực kỳ quan trọng để đảm bảo tính ổn định của dữ liệu khi có các sự cố về mạng gây ra việc gửi lặp lại request.
+
+3. (Bổ sung) Nhầm lẫn về định danh:
+- Mặc dù có @PathVariable, nhưng nếu dùng POST, Client thường kỳ vọng server sẽ tự tạo ra một cái gì đó mới. Việc truyền ID trên URL thường gắn liền với PUT/GET/DELETE để chỉ định chính xác đối tượng cần tác động.
